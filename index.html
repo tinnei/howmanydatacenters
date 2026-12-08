@@ -72,7 +72,7 @@ a:hover{color:#242524;border-color:#242524}
 <div id="globe" aria-label="Interactive 3D globe showing public data center site locations"></div>
 <header>
 
-<h1>how many<br/>data centers</h1><p class="sub">Mapping the physical footprint of digital intelligence.</p><div style="pointer-events:auto;display:flex;gap:8px"><button id="locations-mode" aria-pressed="true">Locations</button><button id="carbon-mode" aria-pressed="false">Carbon</button><button id="energy-mode" aria-pressed="false">Energy</button></div><p id="carbon-status" class="sub" hidden></p>
+<h1>how many<br/>data centers</h1><p class="sub">Mapping the physical footprint of digital intelligence.</p><div style="pointer-events:auto;display:flex;gap:8px"><button id="locations-mode" aria-pressed="false">Growth</button><button id="carbon-mode" aria-pressed="false">Carbon</button><button id="energy-mode" aria-pressed="true">Energy</button></div><p id="carbon-status" class="sub" hidden></p>
 <button type="button" id="regional-energy-toggle" aria-haspopup="dialog" aria-controls="regional-energy-dialog" hidden>Hong Kong electricity use</button>
 
 </header>
@@ -83,7 +83,8 @@ a:hover{color:#242524;border-color:#242524}
 <div id="status" role="status" aria-atomic="true"><img id="globe-loader" class="globe-loader" width="16" height="16" alt="" src="data:image/gif;base64,R0lGODlhGAAYAPIAAP///+ru7Nfe27rFwaCuqYSWj2l/eFNqZCH/C05FVFNDQVBFMi4wAwEAAAAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAHB4AACAAAAACAAAgAAAcHgAAIAAAAAIAACGZgAACAAQgQEAAAgAAIZmAAAIABCBAQAACAAAhgYAAAgAAIEBAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAFWAAAAACAAAgBABAAgAVYAAAAAIAACAEAEACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAhAQAAAgAAIICAAAIAACERAAACAAgggIAAAgAAFKERAAACAAgggIAAAgAAIAAADA4AACAAAAACAAAgAAAMDgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAYGgAAIAAAAAIAACAAABgaAAAgAAAAAgAAIVVAAAIAHCHBwAACAAAhVUAAAgAcIcHAAAIAACFBQAACAAAhwcAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgARIAAAAAIAACAEAEACABEgAAAAAgAAIAQAQAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACDAwAACAAAgQEAAAgAAIMzAAAIABCBAQAACAAAUoMzAAAIABCBAQAACAAAgAAAICgAAIAAAAAIAACAAAAgKAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAIfkECQkAAAAsAAAAABgAGAAAA/8IAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAABQWAAAgAAAAAgAAIAAAFBYAACAAAAACAAAhEQAAAgAYIYGAAAIAACERAAACABghgYAAAgAAIQEAAAIAACGBgAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAzgAAAAAgAAIBwBwAIADOAAAAACAAAgHAHAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIICAAAIAACBAQAACAAAgiIAAAgAEIEBAAAIAABSgiIAAAgAEIEBAAAIAACAAAAQGAAAgAAAAAgAAIAAABAYAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACQAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAEBIAACAAAAACAAAgAAAQEgAAIAAAAAIAACDMwAACABQhQUAAAgAAIMzAAAIAFCFBQAACAAAgwMAAAgAAIUFAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIACKAAAAACAAAgGAGAAgAIoAAAAAIAACAYAYACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgQEAAAgAAIcHAAAIAACBEQAACABwhwcAAAgAAFKBEQAACABwhwcAAAgAAIAAABAYAACAAAAACAAAgAAAEBgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAMDgAAIAAAAAIAACAAAAwOAAAgAAAAAgAAIIiAAAIAECEBAAACAAAgiIAAAgAQIQEAAAIAACCAgAACAAAhAQAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAEYAAAAAIAACAUAUACAARgAAAAAgAAIBQBQAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACBAQAACAAAhgYAAAgAAIERAAAIAGCGBgAACAAAUoERAAAIAGCGBgAACAAAgAAAcHgAAIAAAAAIAACAAABweAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAIfkECQkAAAAsAAAAABgAGAAAA/8IAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAgKAAAgAAAAAgAAIAAACAoAACAAAAACAAAgREAAAgAMIMDAAAIAACBEQAACAAwgwMAAAgAAIEBAAAIAACDAwAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAARgAAAAAgAAIBABAAIABGAAAAACAAAgEAEAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIcHAAAIAACFBQAACAAAh3cAAAgAUIUFAAAIAABSh3cAAAgAUIUFAAAIAACAAABgaAAAgAAAAAgAAIAAAGBoAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACQAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAABAYAACAAAAACAAAgAAAEBgAAIAAAAAIAACBEQAACAAgggIAAAgAAIERAAAIACCCAgAACAAAgQEAAAgAAIICAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAHeAAAAACAAAgDADAAgAd4AAAAAIAACAMAMACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAhgYAAAgAAIQEAAAIAACGZgAACABAhAQAAAgAAFKGZgAACABAhAQAAAgAAIAAAFBYAACAAAAACAAAgAAAUFgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAEBgAAIAAAAAIAACAAAAQGAAAgAAAAAgAAId3AAAIABCBAQAACAAAh3cAAAgAEIEBAAAIAACHBwAACAAAgQEAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAZoAAAAAIAACAIAIACABmgAAAAAgAAIAgAgAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACFBQAACAAAgwMAAAgAAIVVAAAIADCDAwAACAAAUoVVAAAIADCDAwAACAAAgAAAQEgAAIAAAAAIAACAAABASAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAOw=="><span id="globe-status-text">Loading globe…</span></div>
 <div id="tooltip" role="status"><button class="close" id="tipclose" aria-label="Close site details">×</button><div class="tag" id="tipstatus"></div><strong id="tipname"></strong><span id="tipdetail"></span><div class="more" id="tipmore"></div><div id="tipcarbon"></div><div class="tenants" id="tipresearch" hidden></div><div class="tenants"><b>Publicly confirmed tenants</b><div id="tiptenants"></div></div><a id="tipsource" target="_blank" rel="noopener noreferrer" hidden>View source</a></div>
 <footer>
-<div class="footnote">Data: <a href="https://github.com/kiankyars/datacenter-atlas" target="_blank" rel="noopener noreferrer">Data Center Atlas</a> · CC BY 4.0 <span id="location-legend">· <span style="color:#2474dc">●</span> operating · <span style="color:#b6d8fa">●</span> upcoming · <span style="color:#9aa7b6">●</span> unverified</span><span id="energy-legend" hidden> · <a href="./data/facility-energy.csv" download>Research CSV</a> · Reported MW: <span style="color:#e4c58c">●</span> &lt;50 · <span style="color:#d49a4a">●</span> 50–199 · <span style="color:#b76b2c">●</span> 200–999 · <span style="color:#87431f">●</span> ≥1000 · <span style="color:#adb5b8">●</span> unknown</span><span id="carbon-legend" hidden> · <a href="https://ourworldindata.org/grapher/electricity-mix?metric=carbon_intensity&amp;source=total" target="_blank" rel="noopener">Ember / Our World in Data</a> · CC BY · <span style="color:#32977b">●</span> &lt;200 · <span style="color:#c2a344">●</span> 200–399 · <span style="color:#d47b39">●</span> 400–599 · <span style="color:#b84738">●</span> ≥600 · <span style="color:#adb5b8">●</span> unknown</span></div>
+<div class="footnote">Data: <a href="https://github.com/kiankyars/datacenter-atlas" target="_blank" rel="noopener noreferrer">Data Center Atlas</a> · CC BY 4.0 <span id="location-legend"> · <span style="color:#b57432">●</span> operating · <span style="color:#e9c78f">●</span> upcoming · <span style="color:#9aa7b6">●</span> unverified · marker size: reported MW (small if unknown)</span><span id="energy-legend"> · <a href="./data/facility-energy.csv" download>Capacity research CSV</a></span><span id="carbon-legend"> · National carbon context around mapped sites: <span style="color:#32977b">●</span> &lt;200 · <span style="color:#c2a344">●</span> 200–399 · <span style="color:#d47b39">●</span> 400–599 · <span style="color:#b84738">●</span> ≥600 gCO₂e/kWh · <a href="https://ourworldindata.org/grapher/electricity-mix?metric=carbon_intensity&amp;source=total">Ember / OWID</a></span>
+</div>
 <button type="button" class="list-toggle" id="site-list-toggle" aria-label="Show site list" title="Show site list" aria-haspopup="dialog" aria-controls="site-list-dialog"><span class="list-icon" aria-hidden="true"></span></button>
 </footer>
 <dialog class="site-list-dialog" id="site-list-dialog" aria-labelledby="site-list-title">
@@ -217,7 +218,7 @@ function updateCount(){
   if(siteTotal!==null)document.getElementById('totalCount').textContent=siteTotal.toLocaleString();
   carbonSummary();unit.textContent=activeContinent?'mapped sites in '+activeContinent:'mapped sites';
 }
-let energyMode=false;let carbonMode=false, carbonLoading=false, carbonLoaded=false;
+let energyMode=true;let carbonMode=false, carbonLoading=false, carbonLoaded=false;
 const carbonData=new Map();
 const carbonSource='https://ourworldindata.org/grapher/electricity-mix.csv?v=1&csvType=full&useColumnShortNames=false&source=total&metric=carbon_intensity&frequency=annual';
 const countryAliases={'usa':'united states','us':'united states','united states of america':'united states','uk':'united kingdom','south korea':'south korea','republic of korea':'south korea','czech republic':'czechia','turkey':'turkiye','russian federation':'russia','viet nam':'vietnam'};
@@ -229,19 +230,42 @@ async function loadResearch(){try{const response=await fetch('./data/facility-en
 function renderResearch(p){const el=document.getElementById('tipresearch');el.replaceChildren();const rows=researchBySite.get(p.site_id)||[];el.hidden=!rows.length;if(!rows.length)return;const heading=document.createElement('b');heading.textContent='Source-linked capacity records';el.append(heading);for(const row of rows){const div=document.createElement('div');const link=document.createElement('a');link.href=row.source_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Source';div.append(Number(row.capacity_mw).toLocaleString()+' MW · '+row.basis+' · '+row.stage.replaceAll('_',' ')+' · '+row.source_period+' · ',link);if(row.notes){const note=document.createElement('div');note.textContent=row.notes;div.append(note);}el.append(div);}}
 function capacityFor(p){const raw=p.reported_capacity_mw??p.capacity_mw;if(raw==null||String(raw).trim()==='')return null;const n=Number(raw);return Number.isFinite(n)&&n>0?n:null;}
 function energyColor(v){return v==null?0xadb5b8:v<50?0xe4c58c:v<200?0xd49a4a:v<1000?0xb76b2c:0x87431f;}
-function carbonSummary(){const el=document.getElementById('carbon-status');el.hidden=!carbonMode&&!energyMode;if(energyMode){const sites=sitesInView();const n=sites.filter(x=>capacityFor(x.p)!==null).length;el.textContent=n.toLocaleString()+' / '+sites.length.toLocaleString()+' sites with reported capacity · MW';return;}if(!carbonMode)return;const sites=sitesInView();const n=sites.filter(x=>carbonFor(x.p)).length;el.textContent=carbonLoading?'Loading electricity data…':!carbonLoaded?'Electricity data unavailable. Select Carbon to retry.':n.toLocaleString()+' / '+sites.length.toLocaleString()+' sites matched · gCO₂e/kWh · national generation';}
+function carbonSummary(){const el=document.getElementById('carbon-status');el.hidden=false;const sites=sitesInView();const n=sites.filter(x=>capacityFor(x.p)!==null).length;const c=sites.filter(x=>carbonFor(x.p)).length;el.textContent=n.toLocaleString()+' / '+sites.length.toLocaleString()+' sites with reported MW · '+(carbonLoading?'Loading national carbon data…':carbonLoaded?c.toLocaleString()+' with national carbon context':'Carbon data unavailable; select Carbon to retry.');}
 async function loadCarbon(){if(carbonLoading||carbonLoaded)return;carbonLoading=true;carbonSummary();try{const res=await fetch(carbonSource);if(!res.ok)throw Error('HTTP '+res.status);const rows=parseCSV((await res.text()).replace(/^\uFEFF/,''));const key=Object.keys(rows[0]||{}).find(k=>/carbon intensity|co2_intensity/i.test(k));if(!key)throw Error('Missing intensity column');for(const row of rows){const year=Number(row.Year),v=Number(row[key]);if(!/^[A-Z]{3}$/.test(row.Code||'')||!row[key]?.trim()||!Number.isFinite(v)||v<0||!Number.isInteger(year)||year<2000||year>2025)continue;const item={year,v};for(const k of [row.Code,normCountry(row.Entity)])if(!carbonData.has(k)||carbonData.get(k).year<year)carbonData.set(k,item);}if(!carbonData.size)throw Error('No valid rows');carbonLoaded=true;}catch(e){console.warn('Carbon data unavailable',e);carbonData.clear();}finally{carbonLoading=false;carbonSummary();updateSiteColors();hide();}}
-function setCarbonMode(on,energy=false){carbonMode=on;energyMode=energy;document.getElementById('energy-mode').setAttribute('aria-pressed',String(energy));document.getElementById('energy-legend').hidden=!energy;regionalEnergyToggle.hidden=!energy;document.getElementById('locations-mode').setAttribute('aria-pressed',String(!on&&!energy));document.getElementById('carbon-mode').setAttribute('aria-pressed',String(on));document.getElementById('carbon-legend').hidden=!on;document.getElementById('location-legend').hidden=on||energy;updateSiteColors();carbonSummary();hide();if(on)loadCarbon();}
+function setCarbonMode(on,energy=false){carbonMode=on;energyMode=energy;document.getElementById('energy-mode').setAttribute('aria-pressed',String(energy));document.getElementById('locations-mode').setAttribute('aria-pressed',String(!on&&!energy));document.getElementById('carbon-mode').setAttribute('aria-pressed',String(on));regionalEnergyToggle.hidden=false;updateSiteColors();carbonSummary();hide();loadCarbon();}
 const mutedSiteColor=new THREE.Color(0xdce1e3);
 const activeSiteColor=new THREE.Color();
 function updateSiteColors(){
-  for(const {mesh,items,color} of siteGroups){
-    activeSiteColor.setHex(color);
-    for(let i=0;i<mesh.count;i++){
-      mesh.setColorAt(i,activeContinent&&items[i].continent!==activeContinent?mutedSiteColor:carbonMode?new THREE.Color(carbonColor(carbonFor(items[i].p)?.v)):energyMode?new THREE.Color(energyColor(capacityFor(items[i].p))):activeSiteColor);
-    }
-    mesh.instanceColor.needsUpdate=true;
+ const dummy=new THREE.Object3D();
+ for(const {mesh,items} of siteGroups){
+  for(let i=0;i<mesh.count;i++){
+   const {p,c,kind,continent}=items[i],mw=capacityFor(p);
+   const scale=mw===null?.65:Math.min(2.5,Math.max(.8,Math.sqrt(mw/100)));
+   dummy.position.copy(xyz(+c[1],+c[0],R+.025));dummy.scale.setScalar(scale);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+   const color=kind==='existing'?0xb57432:kind==='upcoming'?0xe9c78f:0x9aa7b6;
+   mesh.setColorAt(i,activeContinent&&continent!==activeContinent?mutedSiteColor:new THREE.Color(color));
   }
+  mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();
+ }
+ updateCarbonContext();
+}
+const carbonContext=new THREE.Group();globe.add(carbonContext);
+function updateCarbonContext(){
+ for(const child of [...carbonContext.children]){carbonContext.remove(child);child.geometry.dispose();child.material.dispose();}
+ if(!carbonLoaded)return;
+ const cells=new Map();
+ for(const {items} of siteGroups)for(const {p,c} of items){
+  const ci=carbonFor(p);if(!ci)continue;
+  const key=Math.round(+c[0]/3)+':'+Math.round(+c[1]/3)+':'+normCountry(p.country||p.country_name);
+  if(!cells.has(key))cells.set(key,{c,ci});
+ }
+ const geometry=new THREE.BufferGeometry(),positions=[],colors=[];
+ for(const {c,ci} of cells.values()){
+  const v=xyz(+c[1],+c[0],R+.012);positions.push(v.x,v.y,v.z);
+  const color=new THREE.Color(carbonColor(ci.v));colors.push(color.r,color.g,color.b);
+ }
+ geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ carbonContext.add(new THREE.Points(geometry,new THREE.PointsMaterial({size:carbonMode?.13:.085,vertexColors:true,transparent:true,opacity:carbonMode?.55:.25,depthWrite:false})));
 }
 function updateFocus(){
 if(!landPositions.length)return;
@@ -527,8 +551,7 @@ else if(precision)parts.push('Location precision: '+precision);
 if(asOf)parts.push('Observed: '+asOf);
 tipMore.textContent=parts.join(' · ');
 renderConfirmedTenants(p.site_id);renderResearch(p);
-const ci=carbonFor(p);const mw=capacityFor(p);document.getElementById('tipcarbon').textContent=energyMode?(mw===null?'Reported power capacity unavailable':mw.toLocaleString()+' MW reported capacity · IT vs facility basis and phase may be unspecified. Not measured electricity use.'):carbonMode?(ci?Math.round(ci.v)+' gCO₂e/kWh · '+ci.year+' · national generation lifecycle intensity, not facility emissions':'National electricity intensity unavailable'):'';
-
+const ci=carbonFor(p);const mw=capacityFor(p);document.getElementById('tipcarbon').textContent=(mw===null?'Reported capacity unavailable':mw.toLocaleString()+' MW reported capacity (not measured use)')+' · '+(ci?Math.round(ci.v)+' gCO₂e/kWh · '+ci.year+' · national generation intensity, not facility emissions':'National electricity intensity unavailable')+' · Electricity supplier not established by these data.';
 const url=safeUrl(first(p,['source_url','evidence_url','website','url']));
 tipSource.hidden=!url;if(url)tipSource.href=url;else tipSource.removeAttribute('href');
 pinned=lock;tooltip.classList.toggle('pinned',lock);
@@ -608,6 +631,7 @@ addEventListener('resize',resize);resize();
 document.getElementById('locations-mode').addEventListener('click',()=>setCarbonMode(false));
 document.getElementById('carbon-mode').addEventListener('click',()=>setCarbonMode(true));
 document.getElementById('energy-mode').addEventListener('click',()=>setCarbonMode(false,true));
+setCarbonMode(false,true);
 land();
 loadSites();
 loadResearch();
