@@ -110,6 +110,8 @@ a:hover{color:#242524;border-color:#242524}
 </dialog>
 
 <script type="module">
+const regionalEnergyToggle=document.getElementById('regional-energy-toggle');
+regionalEnergyToggle.addEventListener('click',()=>document.getElementById('regional-energy-dialog').showModal());
 const root=document.getElementById('globe');
 const loader=document.getElementById('globe-loader');
 const statusText=document.getElementById('globe-status-text');
@@ -122,6 +124,7 @@ const [THREE,{OrbitControls}]=await Promise.all([
   import('three/addons/controls/OrbitControls.js')
 ]).catch(error=>{
   setGlobeStatus('The globe could not load.');
+  regionalEnergyToggle.hidden=false;
   throw error;
 });
 const clock=document.getElementById('utcClock');
@@ -136,6 +139,7 @@ try{
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'default'});
 }catch(error){
   setGlobeStatus('The 3D globe requires WebGL.');
+  regionalEnergyToggle.hidden=false;
   throw error;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -227,7 +231,7 @@ function capacityFor(p){const raw=p.reported_capacity_mw??p.capacity_mw;if(raw==
 function energyColor(v){return v==null?0xadb5b8:v<50?0xe4c58c:v<200?0xd49a4a:v<1000?0xb76b2c:0x87431f;}
 function carbonSummary(){const el=document.getElementById('carbon-status');el.hidden=!carbonMode&&!energyMode;if(energyMode){const sites=sitesInView();const n=sites.filter(x=>capacityFor(x.p)!==null).length;el.textContent=n.toLocaleString()+' / '+sites.length.toLocaleString()+' sites with reported capacity · MW';return;}if(!carbonMode)return;const sites=sitesInView();const n=sites.filter(x=>carbonFor(x.p)).length;el.textContent=carbonLoading?'Loading electricity data…':!carbonLoaded?'Electricity data unavailable. Select Carbon to retry.':n.toLocaleString()+' / '+sites.length.toLocaleString()+' sites matched · gCO₂e/kWh · national generation';}
 async function loadCarbon(){if(carbonLoading||carbonLoaded)return;carbonLoading=true;carbonSummary();try{const res=await fetch(carbonSource);if(!res.ok)throw Error('HTTP '+res.status);const rows=parseCSV((await res.text()).replace(/^\uFEFF/,''));const key=Object.keys(rows[0]||{}).find(k=>/carbon intensity|co2_intensity/i.test(k));if(!key)throw Error('Missing intensity column');for(const row of rows){const year=Number(row.Year),v=Number(row[key]);if(!/^[A-Z]{3}$/.test(row.Code||'')||!row[key]?.trim()||!Number.isFinite(v)||v<0||!Number.isInteger(year)||year<2000||year>2025)continue;const item={year,v};for(const k of [row.Code,normCountry(row.Entity)])if(!carbonData.has(k)||carbonData.get(k).year<year)carbonData.set(k,item);}if(!carbonData.size)throw Error('No valid rows');carbonLoaded=true;}catch(e){console.warn('Carbon data unavailable',e);carbonData.clear();}finally{carbonLoading=false;carbonSummary();updateSiteColors();hide();}}
-function setCarbonMode(on,energy=false){carbonMode=on;energyMode=energy;document.getElementById('energy-mode').setAttribute('aria-pressed',String(energy));document.getElementById('energy-legend').hidden=!energy;document.getElementById('regional-energy-toggle').hidden=!energy;document.getElementById('locations-mode').setAttribute('aria-pressed',String(!on&&!energy));document.getElementById('carbon-mode').setAttribute('aria-pressed',String(on));document.getElementById('carbon-legend').hidden=!on;document.getElementById('location-legend').hidden=on||energy;updateSiteColors();carbonSummary();hide();if(on)loadCarbon();}
+function setCarbonMode(on,energy=false){carbonMode=on;energyMode=energy;document.getElementById('energy-mode').setAttribute('aria-pressed',String(energy));document.getElementById('energy-legend').hidden=!energy;regionalEnergyToggle.hidden=!energy;document.getElementById('locations-mode').setAttribute('aria-pressed',String(!on&&!energy));document.getElementById('carbon-mode').setAttribute('aria-pressed',String(on));document.getElementById('carbon-legend').hidden=!on;document.getElementById('location-legend').hidden=on||energy;updateSiteColors();carbonSummary();hide();if(on)loadCarbon();}
 const mutedSiteColor=new THREE.Color(0xdce1e3);
 const activeSiteColor=new THREE.Color();
 function updateSiteColors(){
@@ -604,7 +608,6 @@ addEventListener('resize',resize);resize();
 document.getElementById('locations-mode').addEventListener('click',()=>setCarbonMode(false));
 document.getElementById('carbon-mode').addEventListener('click',()=>setCarbonMode(true));
 document.getElementById('energy-mode').addEventListener('click',()=>setCarbonMode(false,true));
-document.getElementById('regional-energy-toggle').addEventListener('click',()=>document.getElementById('regional-energy-dialog').showModal());
 land();
 loadSites();
 loadResearch();
