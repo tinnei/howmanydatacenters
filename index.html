@@ -53,7 +53,19 @@ a:hover{color:#242524;border-color:#242524}
 @media(prefers-reduced-motion:reduce){.globe-loader{display:none}}
 @media(max-width:680px){header{top:24px}h1{font-size:34px;line-height:.94;letter-spacing:-.045em}.sub{max-width:190px;font-size:11px}.metric{top:24px;bottom:auto;right:24px}.utc-clock{font-size:10px;margin-bottom:9px}.count{font-size:35px}footer{bottom:20px;gap:12px}.footnote{align-self:start;max-width:220px;font-size:9px}.control{display:none}}
 @media(max-width:440px){.metric{max-width:calc(100vw - 204px)}.count{font-size:clamp(24px,7.4vw,32px)}}
-#locations-mode,#carbon-mode,#energy-mode{background:white;border:1px solid #d5d7d5;border-radius:5px;padding:6px 10px;font:inherit;font-size:11px;cursor:pointer}button[aria-pressed="true"]{background:#e9eeeb!important}#carbon-status{max-width:240px;margin-top:8px;color:#626b66}#tipcarbon{font-size:11px;line-height:1.5;margin-top:8px}</style>
+#locations-mode,#carbon-mode,#energy-mode{background:white;border:1px solid #d5d7d5;border-radius:5px;padding:6px 10px;font:inherit;font-size:11px;cursor:pointer}button[aria-pressed="true"]{background:#e9eeeb!important}#carbon-status{max-width:240px;margin-top:8px;color:#626b66}#tipcarbon{font-size:11px;line-height:1.5;margin-top:8px}
+#regional-energy-toggle{pointer-events:auto;background:white;border:1px solid #c9ceca;border-radius:5px;padding:7px 10px;color:#454b48;font:inherit;font-size:11px;cursor:pointer}
+#regional-energy-toggle:hover{border-color:currentColor}
+.regional-energy-body{padding:16px 18px 20px;font-size:13px;line-height:1.5}
+.regional-energy-body p{margin:0 0 8px}
+.regional-energy-total strong{font-size:28px;letter-spacing:-.03em;font-weight:600}
+.regional-energy-bar{display:flex;height:14px;overflow:hidden;border-radius:4px;gap:2px}
+.regional-energy-body ul{list-style:none;margin:12px 0 16px;padding:0}
+.regional-energy-body li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:3px 0}
+.regional-energy-body li strong{font-variant-numeric:tabular-nums}
+.regional-energy-body i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
+.regional-energy-note,.regional-energy-body a{font-size:11px;color:#565e58}
+</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -61,6 +73,7 @@ a:hover{color:#242524;border-color:#242524}
 <header>
 
 <h1>how many<br/>data centers</h1><p class="sub">Mapping the physical footprint of digital intelligence.</p><div style="pointer-events:auto;display:flex;gap:8px"><button id="locations-mode" aria-pressed="true">Locations</button><button id="carbon-mode" aria-pressed="false">Carbon</button><button id="energy-mode" aria-pressed="false">Energy</button></div><p id="carbon-status" class="sub" hidden></p>
+<button type="button" id="regional-energy-toggle" aria-haspopup="dialog" aria-controls="regional-energy-dialog" hidden>Hong Kong electricity use</button>
 
 </header>
 <div class="metric" aria-live="polite"><div id="utcClock" class="utc-clock">--:--:-- UTC</div>
@@ -81,6 +94,21 @@ a:hover{color:#242524;border-color:#242524}
   <ul class="site-list-items" id="site-list-items" role="list"></ul>
   <p class="site-list-empty" id="site-list-empty" hidden></p>
 </dialog>
+<dialog class="site-list-dialog" id="regional-energy-dialog" aria-labelledby="regional-energy-title">
+  <div class="site-list-header">
+    <div><h2 id="regional-energy-title">Hong Kong data centres</h2><p>Regional electricity use · 2024</p></div>
+    <form method="dialog"><button class="site-list-close" aria-label="Close regional electricity" autofocus>×</button></form>
+  </div>
+  <div class="regional-energy-body">
+    <p class="regional-energy-total"><strong>2.20 TWh</strong> used in 2024</p>
+    <p>Where every 100 kWh went:</p>
+    <div class="regional-energy-bar" aria-hidden="true"><span style="flex:4376;background:#315b53"></span><span style="flex:2967;background:#b57432"></span><span style="flex:566;background:#babfbc"></span></div>
+    <ul><li><span><i aria-hidden="true" style="background:#315b53"></i>Server-room IT equipment</span><strong>55.3%</strong></li><li><span><i aria-hidden="true" style="background:#b57432"></i>Air conditioning</span><strong>37.5%</strong></li><li><span><i aria-hidden="true" style="background:#babfbc"></i>Other uses</span><strong>7.2%</strong></li></ul>
+    <p class="regional-energy-note">This is electricity use for the whole sector, not AI alone or the power capacity of individual sites.</p>
+    <a href="https://www.emsd.gov.hk/filemanager/en/content_762/HKEEUD2026.pdf#page=57" target="_blank" rel="noopener noreferrer">Source: Hong Kong EMSD · Table 43</a>
+  </div>
+</dialog>
+
 <script type="module">
 const root=document.getElementById('globe');
 const loader=document.getElementById('globe-loader');
@@ -199,7 +227,7 @@ function capacityFor(p){const raw=p.reported_capacity_mw??p.capacity_mw;if(raw==
 function energyColor(v){return v==null?0xadb5b8:v<50?0xe4c58c:v<200?0xd49a4a:v<1000?0xb76b2c:0x87431f;}
 function carbonSummary(){const el=document.getElementById('carbon-status');el.hidden=!carbonMode&&!energyMode;if(energyMode){const sites=sitesInView();const n=sites.filter(x=>capacityFor(x.p)!==null).length;el.textContent=n.toLocaleString()+' / '+sites.length.toLocaleString()+' sites with reported capacity · MW';return;}if(!carbonMode)return;const sites=sitesInView();const n=sites.filter(x=>carbonFor(x.p)).length;el.textContent=carbonLoading?'Loading electricity data…':!carbonLoaded?'Electricity data unavailable. Select Carbon to retry.':n.toLocaleString()+' / '+sites.length.toLocaleString()+' sites matched · gCO₂e/kWh · national generation';}
 async function loadCarbon(){if(carbonLoading||carbonLoaded)return;carbonLoading=true;carbonSummary();try{const res=await fetch(carbonSource);if(!res.ok)throw Error('HTTP '+res.status);const rows=parseCSV((await res.text()).replace(/^\uFEFF/,''));const key=Object.keys(rows[0]||{}).find(k=>/carbon intensity|co2_intensity/i.test(k));if(!key)throw Error('Missing intensity column');for(const row of rows){const year=Number(row.Year),v=Number(row[key]);if(!/^[A-Z]{3}$/.test(row.Code||'')||!row[key]?.trim()||!Number.isFinite(v)||v<0||!Number.isInteger(year)||year<2000||year>2025)continue;const item={year,v};for(const k of [row.Code,normCountry(row.Entity)])if(!carbonData.has(k)||carbonData.get(k).year<year)carbonData.set(k,item);}if(!carbonData.size)throw Error('No valid rows');carbonLoaded=true;}catch(e){console.warn('Carbon data unavailable',e);carbonData.clear();}finally{carbonLoading=false;carbonSummary();updateSiteColors();hide();}}
-function setCarbonMode(on,energy=false){carbonMode=on;energyMode=energy;document.getElementById('energy-mode').setAttribute('aria-pressed',String(energy));document.getElementById('energy-legend').hidden=!energy;document.getElementById('locations-mode').setAttribute('aria-pressed',String(!on&&!energy));document.getElementById('carbon-mode').setAttribute('aria-pressed',String(on));document.getElementById('carbon-legend').hidden=!on;document.getElementById('location-legend').hidden=on||energy;updateSiteColors();carbonSummary();hide();if(on)loadCarbon();}
+function setCarbonMode(on,energy=false){carbonMode=on;energyMode=energy;document.getElementById('energy-mode').setAttribute('aria-pressed',String(energy));document.getElementById('energy-legend').hidden=!energy;document.getElementById('regional-energy-toggle').hidden=!energy;document.getElementById('locations-mode').setAttribute('aria-pressed',String(!on&&!energy));document.getElementById('carbon-mode').setAttribute('aria-pressed',String(on));document.getElementById('carbon-legend').hidden=!on;document.getElementById('location-legend').hidden=on||energy;updateSiteColors();carbonSummary();hide();if(on)loadCarbon();}
 const mutedSiteColor=new THREE.Color(0xdce1e3);
 const activeSiteColor=new THREE.Color();
 function updateSiteColors(){
@@ -576,6 +604,7 @@ addEventListener('resize',resize);resize();
 document.getElementById('locations-mode').addEventListener('click',()=>setCarbonMode(false));
 document.getElementById('carbon-mode').addEventListener('click',()=>setCarbonMode(true));
 document.getElementById('energy-mode').addEventListener('click',()=>setCarbonMode(false,true));
+document.getElementById('regional-energy-toggle').addEventListener('click',()=>document.getElementById('regional-energy-dialog').showModal());
 land();
 loadSites();
 loadResearch();
