@@ -1,0 +1,25 @@
+{
+  "unit": "TWh",
+  "records": [
+    {
+      "country": "Ireland",
+      "iso": "IRL",
+      "year": 2025,
+      "twh": 7.663,
+      "total_twh": 32.986,
+      "basis": "Metered electricity consumption",
+      "kind": "measured",
+      "source": "https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2025/keyfindings/"
+    },
+    {
+      "country": "United States",
+      "iso": "USA",
+      "year": 2025,
+      "twh": 224,
+      "share_pct": 5.3,
+      "basis": "Estimated share of grid-supplied electricity consumption",
+      "kind": "estimate",
+      "source": "https://www.aemo.com.au/-/media/files/stakeholder_consultation/consultations/nem-consultations/2025/draft-2026-fau/final/oxford-economics-australia-data-centre-energy-demand-2026-forecast-update.pdf#page=8"
+    }
+  ]
+}
