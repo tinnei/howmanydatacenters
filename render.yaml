@@ -2,6 +2,6 @@ services:
   - type: web
     name: howmanydatacenters
     runtime: static
-    buildCommand: python3 scripts/prepare-country-energy.py
+    buildCommand: python3 scripts/prepare-country-energy.py && python3 scripts/prepare-power-plants.py
     staticPublishPath: .
     autoDeployTrigger: commit
