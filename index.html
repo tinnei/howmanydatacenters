@@ -153,7 +153,7 @@ try{
   
   throw error;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 root.appendChild(renderer.domElement);
@@ -246,7 +246,7 @@ function setCarbonMode(on,energy=false){carbonMode=on;energyMode=energy;document
 const mutedSiteColor=new THREE.Color(0x777777);
 const activeSiteColor=new THREE.Color();
 function updateSiteColors(){
- const dummy=new THREE.Object3D();
+ const dummy=new THREE.Object3D(),black=new THREE.Color(0x171717);
  for(const {mesh,items} of siteGroups){
   for(let i=0;i<mesh.count;i++){
    const {p,c,kind,continent}=items[i],mw=capacityFor(p);
@@ -255,7 +255,7 @@ function updateSiteColors(){
    const growth=!carbonMode&&!energyMode;
    const color=0x171717;
    if(growth&&kind!=='upcoming'){dummy.scale.setScalar(scale*.65);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
-   mesh.setColorAt(i,activeContinent&&continent!==activeContinent?mutedSiteColor:new THREE.Color(color));
+   mesh.setColorAt(i,activeContinent&&continent!==activeContinent?mutedSiteColor:black);
   }
   mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();
  }
@@ -265,6 +265,7 @@ function updateSiteColors(){
 const requestedCountry=new URLSearchParams(location.search).get('name')||'';
 if(requestedCountry&&new URLSearchParams(location.search).has("countryView"))history.replaceState(null,"","/country/?name="+encodeURIComponent(requestedCountry));
 let selectedCountry=null;
+const countryMatchCache=new WeakMap();
 let countryShapes=null,countryLoading=false,contextTexture=null;
 const countryName=f=>f.properties?.name||f.properties?.ADMIN||f.properties?.NAME||'';
 const countryCode=f=>f.properties?.['ISO3166-1-Alpha-3']||f.properties?.ISO_A3||'';
@@ -278,10 +279,13 @@ function renderCountrySearch(){
 }
 document.getElementById('country-search-trigger').onclick=()=>{countryDialog.showModal();countryInput.focus();renderCountrySearch();loadCountryShapes();};
 countryInput.addEventListener('input',renderCountrySearch);
-function countryMatches(site){if(!requestedCountry)return true;if(!selectedCountry)return false;const p=site.p,code=countryCode(selectedCountry);if(code&&code!=='-99'&&String(p.country_code||p.iso3||'').toUpperCase()===code)return true;return normCountry(p.country||p.country_name)===normCountry(countryName(selectedCountry))||countryPolys(selectedCountry).some(poly=>inPolygon(+site.c[0],+site.c[1],poly));}
+function countryMatches(site){if(!requestedCountry)return true;if(!selectedCountry)return false;if(countryMatchCache.has(site))return countryMatchCache.get(site);const result=computeCountryMatch(site);countryMatchCache.set(site,result);return result;}
+function computeCountryMatch(site){if(!requestedCountry)return true;if(!selectedCountry)return false;const p=site.p,code=countryCode(selectedCountry);if(code&&code!=='-99'&&String(p.country_code||p.iso3||'').toUpperCase()===code)return true;return normCountry(p.country||p.country_name)===normCountry(countryName(selectedCountry))||countryPolys(selectedCountry).some(poly=>inPolygon(+site.c[0],+site.c[1],poly));}
 function countryPolys(f){return f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[];}
+let lastCountryRenderKey='';
 function renderCountryMap(){
  if(!requestedCountry)return;
+ const key=[!!selectedCountry,countryLoading,siteGroups.reduce((n,g)=>n+g.items.length,0),carbonMode,carbonLoaded,mixLoaded].join(':');if(key===lastCountryRenderKey)return;lastCountryRenderKey=key;
  const root=document.getElementById('country-map');root.replaceChildren();
  if(!selectedCountry){root.textContent=countryLoading?'Loading country map…':'Country boundary unavailable';return;}
  const polys=countryPolys(selectedCountry),pts=polys.flat(2);if(!pts.length)return;
@@ -314,15 +318,19 @@ async function loadCountryShapes(){
  if(countryLoading||countryShapes)return;
  countryLoading=true;
  try{
-  const response=await fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson');
+  const response=await fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson',{cache:'force-cache'});
   if(!response.ok)throw Error('Country boundaries unavailable');
   countryShapes=(await response.json()).features;
   if(requestedCountry)selectedCountry=countryShapes.find(f=>normCountry(countryName(f))===normCountry(requestedCountry));
  }catch(e){console.warn(e);}finally{countryLoading=false;renderCountrySearch();updateCarbonContext();if(requestedCountry)updateCount();}
 }
+let lastContextKey="";
 function updateCarbonContext(){
  if(requestedCountry){renderCountryMap();return;}
  if(!countryShapes)return;
+ const key=String(carbonMode)+":"+String(carbonMode?carbonLoaded:mixLoaded);
+ if(key===lastContextKey)return;
+ lastContextKey=key;
  const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024;
  const ctx=canvas.getContext('2d');
  for(const feature of countryShapes){
@@ -348,7 +356,7 @@ if(!landPositions.length)return;
 const direction=camera.position.clone().normalize().applyQuaternion(globe.quaternion.clone().invert());
 let best=-1,continent='';
 for(let i=0;i<landPositions.length;i++){
-const score=landPositions[i].dot(direction)/landPositions[i].length();
+const score=landPositions[i].dot(direction)/(R+.009);
 if(score>best){best=score;continent=landContinentIds[i];}
 }
 const next=best>.72?continent:'';
@@ -506,7 +514,7 @@ liveSiteStatus='Loading locations…';
 updateCount();
 try{
 const base='https://kiankyars.github.io/datacenter-atlas/downloads/latest/';
-const response=await fetch(base+'sites.geojson');
+const response=await fetch(base+'sites.geojson',{cache:'default'});
 if(!response.ok)throw Error('Dataset HTTP '+response.status);
 const data=await response.json();
 const groups={existing:[],upcoming:[],unknown:[]};
@@ -707,18 +715,20 @@ addEventListener('resize',resize);resize();
 document.getElementById('locations-mode').addEventListener('click',()=>setCarbonMode(false));
 document.getElementById('carbon-mode').addEventListener('click',()=>setCarbonMode(true));
 document.getElementById('energy-mode').addEventListener('click',()=>setCarbonMode(false,true));
-if(requestedCountry){document.body.classList.add("country-view");document.querySelector("h1").textContent=requestedCountry;document.getElementById("world-back").hidden=false;document.title=requestedCountry+" | World Atlas";}
+if(requestedCountry){controls.autoRotate=false;document.body.classList.add("country-view");document.querySelector("h1").textContent=requestedCountry;document.getElementById("world-back").hidden=false;document.title=requestedCountry+" | World Atlas";}
 setCarbonMode(false,true);
 loadCountryShapes();
-land();
+if(requestedCountry){landLoading=false;updateGlobeStatus();}else land();
 loadSites();
 loadResearch();
 let frame=0;
 (function animate(time=performance.now()){
+  if(requestedCountry)return;
   requestAnimationFrame(animate);
+  if(document.hidden)return;
   controls.update();
   globe.updateMatrixWorld();
-  if(!requestedCountry&&landPositions.length&&frame++%18===0)updateFocus();
+  if(!requestedCountry&&landPositions.length&&frame++%30===0)updateFocus();
   if(sitePulse.visible){
     sitePulse.quaternion.copy(camera.quaternion);
     animatePulse(sitePulse,time-sitePulseStart,1050);
