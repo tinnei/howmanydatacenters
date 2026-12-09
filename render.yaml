@@ -2,6 +2,6 @@ services:
   - type: web
     name: howmanydatacenters
     runtime: static
-    buildCommand: echo "No build required"
+    buildCommand: python3 scripts/prepare-country-energy.py
     staticPublishPath: .
     autoDeployTrigger: commit
