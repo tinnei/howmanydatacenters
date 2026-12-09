@@ -282,10 +282,12 @@ countryInput.addEventListener('input',renderCountrySearch);
 function countryMatches(site){if(!requestedCountry)return true;if(!selectedCountry)return false;if(countryMatchCache.has(site))return countryMatchCache.get(site);const result=computeCountryMatch(site);countryMatchCache.set(site,result);return result;}
 function computeCountryMatch(site){if(!requestedCountry)return true;if(!selectedCountry)return false;const p=site.p,code=countryCode(selectedCountry);if(code&&code!=='-99'&&String(p.country_code||p.iso3||'').toUpperCase()===code)return true;return normCountry(p.country||p.country_name)===normCountry(countryName(selectedCountry))||countryPolys(selectedCountry).some(poly=>inPolygon(+site.c[0],+site.c[1],poly));}
 function countryPolys(f){return f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[];}
+let dcProfile=null,dcState='Loading data centre consumption…';
 let annualProfile=null,annualState='Loading annual electricity data…';
 async function loadAnnualProfile(){
  if(!requestedCountry)return;
  const panel=document.getElementById('energy-profile');panel.hidden=false;renderAnnualProfile();
+ loadDCProfile();
  try{
   const res=await fetch('/data/country-energy.json');if(!res.ok)throw Error('Dataset unavailable');
   const data=await res.json();const key=normCountry(requestedCountry);
@@ -293,6 +295,9 @@ async function loadAnnualProfile(){
   annualState=annualProfile?'':'No comparable annual figures available';
  }catch(e){annualState='Annual dataset not available yet';}
  renderAnnualProfile();
+}
+async function loadDCProfile(){
+ try{const res=await fetch('/data/datacenter-consumption.json');if(!res.ok)throw Error('Unavailable');const data=await res.json();dcProfile=data.records.find(x=>normCountry(x.country)===normCountry(requestedCountry))||null;dcState='No sourced consumption record';}catch(e){dcState='Consumption dataset unavailable';}renderAnnualProfile();
 }
 function renderAnnualProfile(){
  const panel=document.getElementById('energy-profile');panel.replaceChildren();
@@ -302,7 +307,13 @@ function renderAnnualProfile(){
  const a=annualProfile,dl=document.createElement('dl'),fmt=v=>Number.isFinite(v)?v.toLocaleString(undefined,{maximumFractionDigits:2})+' TWh':'Unknown';
  for(const [label,v] of [['Domestic generation',a.generation],['Net imports (negative = exports)',a.imports],['Annual supply',Number.isFinite(a.imports)?a.generation+a.imports:null],['Electricity demand',a.demand],['Annual accounting difference',Number.isFinite(a.imports)?a.generation+a.imports-a.demand:null]]){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=fmt(v);dl.append(dt,dd);}panel.append(dl);
  }
- const dc=document.createElement('p');dc.textContent='Data centre annual consumption: unknown. Reported MW is not annual consumption.';panel.append(dc);
+ const dc=document.createElement('h2');dc.textContent='Data centre electricity';panel.append(dc);
+ if(dcProfile){
+ const d=dcProfile,share=Number.isFinite(d.total_twh)&&d.total_twh>0?100*d.twh/d.total_twh:d.share_pct;
+ const amount=document.createElement('p');amount.textContent=d.twh.toLocaleString(undefined,{maximumFractionDigits:3})+' TWh · '+d.year+' · '+d.kind;panel.append(amount);
+ if(Number.isFinite(share)&&share>=0&&share<=100){const bar=document.createElement('div');bar.style.cssText='height:12px;background:#ddd;border-radius:4px;overflow:hidden';const fill=document.createElement('div');fill.style.cssText='height:100%;background:#171717;width:'+share+'%';bar.append(fill);panel.append(bar);const caption=document.createElement('p');caption.textContent=share.toFixed(1)+'% · '+d.basis;panel.append(caption);}
+ const source=document.createElement('a');source.href=d.source;source.textContent='Consumption source';source.target='_blank';source.rel='noopener noreferrer';panel.append(source);
+ }else{const unknown=document.createElement('p');unknown.textContent=dcState+'. Reported MW is not annual consumption.';panel.append(unknown);}
  const caveat=document.createElement('p');caveat.textContent='Annual accounting balance is not spare grid capacity. Peak demand, dependable capacity and local grid constraints are needed to assess sufficiency.';panel.append(caveat);
  const link=document.createElement('a');link.href='https://github.com/owid/energy-data';link.textContent='Source: OWID / Ember (legacy release)';panel.append(link);
 }
