@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<base href="/">
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="theme-color" content="#ffffff"/>
@@ -262,6 +263,7 @@ function updateSiteColors(){
 }
 // National generation context is not a utility or power plant service territory.
 const requestedCountry=new URLSearchParams(location.search).get('name')||'';
+if(requestedCountry&&new URLSearchParams(location.search).has("countryView"))history.replaceState(null,"","/country/?name="+encodeURIComponent(requestedCountry));
 let selectedCountry=null;
 let countryShapes=null,countryLoading=false,contextTexture=null;
 const countryName=f=>f.properties?.name||f.properties?.ADMIN||f.properties?.NAME||'';
