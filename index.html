@@ -74,7 +74,7 @@ a:hover{color:#242524;border-color:#242524}
 #country-map svg{width:100%;height:100%;overflow:visible}
 body.country-view #globe{visibility:hidden}body.country-view #country-map{display:flex}
 #world-back{pointer-events:auto;display:inline-block;margin-bottom:12px;font-size:12px}#world-back[hidden]{display:none}
-</style>
+#energy-profile{position:fixed;right:5.5vw;top:25vh;width:260px;max-height:60vh;overflow:auto;z-index:3;background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;font-size:12px;line-height:1.5}#energy-profile[hidden]{display:none}#energy-profile h2{font-size:16px;margin:0 0 8px}#energy-profile dl{margin:12px 0}#energy-profile dt{color:#666}#energy-profile dd{margin:0 0 10px;font-size:20px}body.country-view #country-map{padding-right: min(34vw,340px)}@media(max-width:760px){#energy-profile{top:auto;bottom:85px;right:16px;width:220px;max-height:28vh}body.country-view #country-map{padding-right:8vw;padding-bottom:35vh}}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -90,7 +90,7 @@ body.country-view #globe{visibility:hidden}body.country-view #country-map{displa
 <div class="unit">mapped sites</div>
 </div>
 <div id="status" role="status" aria-atomic="true"><img id="globe-loader" class="globe-loader" width="16" height="16" alt="" src="data:image/gif;base64,R0lGODlhGAAYAPIAAP///+ru7Nfe27rFwaCuqYSWj2l/eFNqZCH/C05FVFNDQVBFMi4wAwEAAAAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAHB4AACAAAAACAAAgAAAcHgAAIAAAAAIAACGZgAACAAQgQEAAAgAAIZmAAAIABCBAQAACAAAhgYAAAgAAIEBAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAFWAAAAACAAAgBABAAgAVYAAAAAIAACAEAEACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAhAQAAAgAAIICAAAIAACERAAACAAgggIAAAgAAFKERAAACAAgggIAAAgAAIAAADA4AACAAAAACAAAgAAAMDgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAYGgAAIAAAAAIAACAAABgaAAAgAAAAAgAAIVVAAAIAHCHBwAACAAAhVUAAAgAcIcHAAAIAACFBQAACAAAhwcAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgARIAAAAAIAACAEAEACABEgAAAAAgAAIAQAQAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACDAwAACAAAgQEAAAgAAIMzAAAIABCBAQAACAAAUoMzAAAIABCBAQAACAAAgAAAICgAAIAAAAAIAACAAAAgKAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAIfkECQkAAAAsAAAAABgAGAAAA/8IAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAABQWAAAgAAAAAgAAIAAAFBYAACAAAAACAAAhEQAAAgAYIYGAAAIAACERAAACABghgYAAAgAAIQEAAAIAACGBgAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAzgAAAAAgAAIBwBwAIADOAAAAACAAAgHAHAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIICAAAIAACBAQAACAAAgiIAAAgAEIEBAAAIAABSgiIAAAgAEIEBAAAIAACAAAAQGAAAgAAAAAgAAIAAABAYAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACQAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAEBIAACAAAAACAAAgAAAQEgAAIAAAAAIAACDMwAACABQhQUAAAgAAIMzAAAIAFCFBQAACAAAgwMAAAgAAIUFAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIACKAAAAACAAAgGAGAAgAIoAAAAAIAACAYAYACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgQEAAAgAAIcHAAAIAACBEQAACABwhwcAAAgAAFKBEQAACABwhwcAAAgAAIAAABAYAACAAAAACAAAgAAAEBgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAMDgAAIAAAAAIAACAAAAwOAAAgAAAAAgAAIIiAAAIAECEBAAACAAAgiIAAAgAQIQEAAAIAACCAgAACAAAhAQAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAEYAAAAAIAACAUAUACAARgAAAAAgAAIBQBQAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACBAQAACAAAhgYAAAgAAIERAAAIAGCGBgAACAAAUoERAAAIAGCGBgAACAAAgAAAcHgAAIAAAAAIAACAAABweAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAIfkECQkAAAAsAAAAABgAGAAAA/8IAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAgKAAAgAAAAAgAAIAAACAoAACAAAAACAAAgREAAAgAMIMDAAAIAACBEQAACAAwgwMAAAgAAIEBAAAIAACDAwAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAARgAAAAAgAAIBABAAIABGAAAAACAAAgEAEAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIcHAAAIAACFBQAACAAAh3cAAAgAUIUFAAAIAABSh3cAAAgAUIUFAAAIAACAAABgaAAAgAAAAAgAAIAAAGBoAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACQAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAABAYAACAAAAACAAAgAAAEBgAAIAAAAAIAACBEQAACAAgggIAAAgAAIERAAAIACCCAgAACAAAgQEAAAgAAIICAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAHeAAAAACAAAgDADAAgAd4AAAAAIAACAMAMACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAhgYAAAgAAIQEAAAIAACGZgAACABAhAQAAAgAAFKGZgAACABAhAQAAAgAAIAAAFBYAACAAAAACAAAgAAAUFgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAEBgAAIAAAAAIAACAAAAQGAAAgAAAAAgAAId3AAAIABCBAQAACAAAh3cAAAgAEIEBAAAIAACHBwAACAAAgQEAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAZoAAAAAIAACAIAIACABmgAAAAAgAAIAgAgAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACFBQAACAAAgwMAAAgAAIVVAAAIADCDAwAACAAAUoVVAAAIADCDAwAACAAAgAAAQEgAAIAAAAAIAACAAABASAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAOw=="><span id="globe-status-text">Loading globe…</span></div>
-<div id="country-map" aria-label="Selected country map"></div>
+<aside id="energy-profile" hidden aria-live="polite"></aside><div id="country-map" aria-label="Selected country map"></div>
 <dialog class="site-list-dialog" id="country-search-dialog"><div class="site-list-header"><h2>Find a country</h2><form method="dialog"><button class="site-list-close" aria-label="Close search">×</button></form></div><div style="padding:16px"><input id="country-search-input" type="search" placeholder="Search countries…" aria-label="Country name"><ul id="country-results"></ul></div></dialog>
 <div id="tooltip" role="status"><button class="close" id="tipclose" aria-label="Close site details">×</button><div class="tag" id="tipstatus"></div><strong id="tipname"></strong><span id="tipdetail"></span><div class="more" id="tipmore"></div><div id="tipcarbon"></div><div class="tenants" id="tipresearch" hidden></div><div class="tenants"><b>Publicly confirmed tenants</b><div id="tiptenants"></div></div><a id="tipsource" target="_blank" rel="noopener noreferrer" hidden>View source</a></div>
 <footer>
@@ -282,6 +282,30 @@ countryInput.addEventListener('input',renderCountrySearch);
 function countryMatches(site){if(!requestedCountry)return true;if(!selectedCountry)return false;if(countryMatchCache.has(site))return countryMatchCache.get(site);const result=computeCountryMatch(site);countryMatchCache.set(site,result);return result;}
 function computeCountryMatch(site){if(!requestedCountry)return true;if(!selectedCountry)return false;const p=site.p,code=countryCode(selectedCountry);if(code&&code!=='-99'&&String(p.country_code||p.iso3||'').toUpperCase()===code)return true;return normCountry(p.country||p.country_name)===normCountry(countryName(selectedCountry))||countryPolys(selectedCountry).some(poly=>inPolygon(+site.c[0],+site.c[1],poly));}
 function countryPolys(f){return f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[];}
+let annualProfile=null,annualState='Loading annual electricity data…';
+async function loadAnnualProfile(){
+ if(!requestedCountry)return;
+ const panel=document.getElementById('energy-profile');panel.hidden=false;renderAnnualProfile();
+ try{
+  const res=await fetch('/data/country-energy.json');if(!res.ok)throw Error('Dataset unavailable');
+  const data=await res.json();const key=normCountry(requestedCountry);
+  annualProfile=data.countries.find(x=>normCountry(x.country)===key||(selectedCountry&&x.iso===countryCode(selectedCountry)))||null;
+  annualState=annualProfile?'':'No comparable annual figures available';
+ }catch(e){annualState='Annual dataset not available yet';}
+ renderAnnualProfile();
+}
+function renderAnnualProfile(){
+ const panel=document.getElementById('energy-profile');panel.replaceChildren();
+ const h=document.createElement('h2');h.textContent='Electricity balance';panel.append(h);
+ const note=document.createElement('p');note.textContent=annualProfile?'Annual national figures · '+annualProfile.year:annualState;panel.append(note);
+ if(annualProfile){
+ const a=annualProfile,dl=document.createElement('dl'),fmt=v=>Number.isFinite(v)?v.toLocaleString(undefined,{maximumFractionDigits:2})+' TWh':'Unknown';
+ for(const [label,v] of [['Domestic generation',a.generation],['Net imports (negative = exports)',a.imports],['Annual supply',Number.isFinite(a.imports)?a.generation+a.imports:null],['Electricity demand',a.demand],['Annual accounting difference',Number.isFinite(a.imports)?a.generation+a.imports-a.demand:null]]){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=fmt(v);dl.append(dt,dd);}panel.append(dl);
+ }
+ const dc=document.createElement('p');dc.textContent='Data centre annual consumption: unknown. Reported MW is not annual consumption.';panel.append(dc);
+ const caveat=document.createElement('p');caveat.textContent='Annual accounting balance is not spare grid capacity. Peak demand, dependable capacity and local grid constraints are needed to assess sufficiency.';panel.append(caveat);
+ const link=document.createElement('a');link.href='https://github.com/owid/energy-data';link.textContent='Source: OWID / Ember (legacy release)';panel.append(link);
+}
 let lastCountryRenderKey='';
 function renderCountryMap(){
  if(!requestedCountry)return;
@@ -718,6 +742,7 @@ document.getElementById('energy-mode').addEventListener('click',()=>setCarbonMod
 if(requestedCountry){controls.autoRotate=false;document.body.classList.add("country-view");document.querySelector("h1").textContent=requestedCountry;document.getElementById("world-back").hidden=false;document.title=requestedCountry+" | World Atlas";}
 setCarbonMode(false,true);
 loadCountryShapes();
+loadAnnualProfile();
 if(requestedCountry){landLoading=false;updateGlobeStatus();}else land();
 loadSites();
 loadResearch();
