@@ -314,13 +314,23 @@ function renderAnnualProfile(){
  if(Number.isFinite(share)&&share>=0&&share<=100){const bar=document.createElement('div');bar.style.cssText='height:12px;background:#ddd;border-radius:4px;overflow:hidden';const fill=document.createElement('div');fill.style.cssText='height:100%;background:#171717;width:'+share+'%';bar.append(fill);panel.append(bar);const caption=document.createElement('p');caption.textContent=share.toFixed(1)+'% · '+d.basis;panel.append(caption);}
  const source=document.createElement('a');source.href=d.source;source.textContent='Consumption source';source.target='_blank';source.rel='noopener noreferrer';panel.append(source);
  }else{const unknown=document.createElement('p');unknown.textContent=dcState+'. Reported MW is not annual consumption.';panel.append(unknown);}
+ const plantNote=document.createElement('p');plantNote.textContent=plantState+' · squares: green renewable, blue fossil, purple nuclear, grey other. WRI historical inventory; not verified operating capacity or service areas.';panel.append(plantNote);const plantLink=document.createElement('a');plantLink.href='https://datasets.wri.org/datasets/global-power-plant-database';plantLink.textContent='WRI plant inventory · CC BY 4.0';panel.append(plantLink);
  const caveat=document.createElement('p');caveat.textContent='Annual accounting balance is not spare grid capacity. Peak demand, dependable capacity and local grid constraints are needed to assess sufficiency.';panel.append(caveat);
  const link=document.createElement('a');link.href='https://github.com/owid/energy-data';link.textContent='Source: OWID / Ember (legacy release)';panel.append(link);
 }
+let plants=[],plantState='Not loaded',plantRevision=0;
+async function loadPlants(){
+ const code=selectedCountry&&countryCode(selectedCountry);
+ if(!code||!/^[A-Z]{3}$/.test(code))return;
+ plantState='Loading historical plants…';
+ try{const res=await fetch('/data/power-plants/'+code+'.json');if(!res.ok)throw Error('Unavailable');plants=(await res.json()).plants;plantState=plants.length+' historical mapped plants';}catch(e){plantState='Historical plant inventory unavailable';}
+ plantRevision++;renderCountryMap();renderAnnualProfile();
+}
+function plantColor(fuel){return ['Solar','Wind','Hydro','Geothermal','Biomass','Wave and Tidal'].includes(fuel)?'#408b59':['Coal','Gas','Oil','Petcoke'].includes(fuel)?'#397eb5':fuel==='Nuclear'?'#8272b5':'#999';}
 let lastCountryRenderKey='';
 function renderCountryMap(){
  if(!requestedCountry)return;
- const key=[!!selectedCountry,countryLoading,siteGroups.reduce((n,g)=>n+g.items.length,0),carbonMode,carbonLoaded,mixLoaded].join(':');if(key===lastCountryRenderKey)return;lastCountryRenderKey=key;
+ const key=[!!selectedCountry,countryLoading,siteGroups.reduce((n,g)=>n+g.items.length,0),carbonMode,carbonLoaded,mixLoaded,plantRevision].join(':');if(key===lastCountryRenderKey)return;lastCountryRenderKey=key;
  const root=document.getElementById('country-map');root.replaceChildren();
  if(!selectedCountry){root.textContent=countryLoading?'Loading country map…':'Country boundary unavailable';return;}
  const polys=countryPolys(selectedCountry),pts=polys.flat(2);if(!pts.length)return;
@@ -329,6 +339,7 @@ function renderCountryMap(){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',[-15,-15,w*scale+30,h*scale+30].join(' '));
  const p={country:countryName(selectedCountry),country_code:countryCode(selectedCountry)},ci=carbonFor(p),mix=mixFor(p);
  const path=document.createElementNS(ns,'path');path.setAttribute('d',polys.flatMap(poly=>poly.map(ring=>ring.map((p,i)=>(i?'L':'M')+xy(...p).join(',')).join(' ')+'Z')).join(' '));path.setAttribute('fill',carbonMode?(ci?'#'+carbonColor(ci.v).toString(16).padStart(6,'0'):'#eee'):(mixColor(mix)||'#eee'));path.setAttribute('fill-opacity','.55');path.setAttribute('fill-rule','evenodd');path.setAttribute('stroke','#aaa');path.setAttribute('stroke-width','1');svg.append(path);
+ for(const plant of plants){const [x,y]=xy(plant.lon,plant.lat),mark=document.createElementNS(ns,'rect'),size=Math.min(8,Math.max(2,Math.sqrt(plant.mw/100)*2));mark.setAttribute('x',x-size/2);mark.setAttribute('y',y-size/2);mark.setAttribute('width',size);mark.setAttribute('height',size);mark.setAttribute('fill',plantColor(plant.fuel));const title=document.createElementNS(ns,'title');title.textContent=plant.name+' · '+plant.fuel+' · '+plant.mw+' MW · historical capacity '+(plant.year||'year unknown');mark.append(title);svg.append(mark);}
  for(let g=0;g<siteGroups.length;g++)for(let i=0;i<siteGroups[g].items.length;i++){const site=siteGroups[g].items[i];if(!countryMatches(site))continue;const [x,y]=xy(...site.c),dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r',capacityFor(site.p)?Math.min(7,Math.max(3,Math.sqrt(capacityFor(site.p)/100)*3)):3);dot.setAttribute('fill','#171717');dot.setAttribute('tabindex','0');dot.setAttribute('aria-label',label(site.p));dot.style.cursor='pointer';const hit={p:records[g][i],id:g+':'+i};dot.onclick=e=>showSite(hit,e,true);dot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const b=dot.getBoundingClientRect();showSite(hit,{clientX:b.x,clientY:b.y},true);}};svg.append(dot);}
  root.append(svg);
 }
@@ -357,7 +368,7 @@ async function loadCountryShapes(){
   if(!response.ok)throw Error('Country boundaries unavailable');
   countryShapes=(await response.json()).features;
   if(requestedCountry)selectedCountry=countryShapes.find(f=>normCountry(countryName(f))===normCountry(requestedCountry));
- }catch(e){console.warn(e);}finally{countryLoading=false;renderCountrySearch();updateCarbonContext();if(requestedCountry)updateCount();}
+ }catch(e){console.warn(e);}finally{countryLoading=false;renderCountrySearch();updateCarbonContext();if(requestedCountry){updateCount();loadPlants();}}
 }
 let lastContextKey="";
 function updateCarbonContext(){
