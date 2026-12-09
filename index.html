@@ -65,22 +65,32 @@ a:hover{color:#242524;border-color:#242524}
 .regional-energy-body li strong{font-variant-numeric:tabular-nums}
 .regional-energy-body i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
 .regional-energy-note,.regional-energy-body a{font-size:11px;color:#565e58}
+#country-search-trigger{pointer-events:auto;display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid #d5d7d5;border-radius:6px;background:white;cursor:pointer;margin-bottom:8px;color:#262726}
+#country-search-input{width:100%;padding:10px;border:1px solid #d5d7d5;border-radius:5px;font:inherit}
+#country-results{list-style:none;margin:0;padding:0;max-height:45vh;overflow:auto}
+#country-results a{display:block;padding:10px 4px;border-bottom:1px solid #eee}
+#country-map{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:clamp(120px,22vh,210px) 8vw 100px}
+#country-map svg{width:100%;height:100%;overflow:visible}
+body.country-view #globe{visibility:hidden}body.country-view #country-map{display:flex}
+#world-back{pointer-events:auto;display:inline-block;margin-bottom:12px;font-size:12px}#world-back[hidden]{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="globe" aria-label="Interactive 3D globe showing public data center site locations"></div>
-<header>
+<header><a id="world-back" href="/" hidden>← World atlas</a>
 
 <h1>how many<br/>data centers</h1><p class="sub">Mapping the physical footprint of digital intelligence.</p><div style="pointer-events:auto;display:flex;gap:8px"><button id="locations-mode" aria-pressed="false">Growth</button><button id="carbon-mode" aria-pressed="false">Carbon</button><button id="energy-mode" aria-pressed="true">Energy</button></div><p id="carbon-status" class="sub" hidden></p>
 
 
 </header>
-<div class="metric" aria-live="polite"><div id="utcClock" class="utc-clock">--:--:-- UTC</div>
+<div class="metric" aria-live="polite"><button id="country-search-trigger" aria-label="Search countries" title="Search countries"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><div id="utcClock" class="utc-clock">--:--:-- UTC</div>
 <div class="count"><span id="count">—</span><span id="countTotal" class="count-total" hidden> / <span id="totalCount"></span></span></div>
 <div class="unit">mapped sites</div>
 </div>
 <div id="status" role="status" aria-atomic="true"><img id="globe-loader" class="globe-loader" width="16" height="16" alt="" src="data:image/gif;base64,R0lGODlhGAAYAPIAAP///+ru7Nfe27rFwaCuqYSWj2l/eFNqZCH/C05FVFNDQVBFMi4wAwEAAAAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAHB4AACAAAAACAAAgAAAcHgAAIAAAAAIAACGZgAACAAQgQEAAAgAAIZmAAAIABCBAQAACAAAhgYAAAgAAIEBAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAFWAAAAACAAAgBABAAgAVYAAAAAIAACAEAEACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAhAQAAAgAAIICAAAIAACERAAACAAgggIAAAgAAFKERAAACAAgggIAAAgAAIAAADA4AACAAAAACAAAgAAAMDgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAYGgAAIAAAAAIAACAAABgaAAAgAAAAAgAAIVVAAAIAHCHBwAACAAAhVUAAAgAcIcHAAAIAACFBQAACAAAhwcAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgARIAAAAAIAACAEAEACABEgAAAAAgAAIAQAQAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACDAwAACAAAgQEAAAgAAIMzAAAIABCBAQAACAAAUoMzAAAIABCBAQAACAAAgAAAICgAAIAAAAAIAACAAAAgKAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAIfkECQkAAAAsAAAAABgAGAAAA/8IAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAABQWAAAgAAAAAgAAIAAAFBYAACAAAAACAAAhEQAAAgAYIYGAAAIAACERAAACABghgYAAAgAAIQEAAAIAACGBgAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAzgAAAAAgAAIBwBwAIADOAAAAACAAAgHAHAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIICAAAIAACBAQAACAAAgiIAAAgAEIEBAAAIAABSgiIAAAgAEIEBAAAIAACAAAAQGAAAgAAAAAgAAIAAABAYAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACQAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAEBIAACAAAAACAAAgAAAQEgAAIAAAAAIAACDMwAACABQhQUAAAgAAIMzAAAIAFCFBQAACAAAgwMAAAgAAIUFAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIACKAAAAACAAAgGAGAAgAIoAAAAAIAACAYAYACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgQEAAAgAAIcHAAAIAACBEQAACABwhwcAAAgAAFKBEQAACABwhwcAAAgAAIAAABAYAACAAAAACAAAgAAAEBgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAMDgAAIAAAAAIAACAAAAwOAAAgAAAAAgAAIIiAAAIAECEBAAACAAAgiIAAAgAQIQEAAAIAACCAgAACAAAhAQAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAEYAAAAAIAACAUAUACAARgAAAAAgAAIBQBQAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACBAQAACAAAhgYAAAgAAIERAAAIAGCGBgAACAAAUoERAAAIAGCGBgAACAAAgAAAcHgAAIAAAAAIAACAAABweAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAIfkECQkAAAAsAAAAABgAGAAAA/8IAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAgKAAAgAAAAAgAAIAAACAoAACAAAAACAAAgREAAAgAMIMDAAAIAACBEQAACAAwgwMAAAgAAIEBAAAIAACDAwAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAARgAAAAAgAAIBABAAIABGAAAAACAAAgEAEAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIcHAAAIAACFBQAACAAAh3cAAAgAUIUFAAAIAABSh3cAAAgAUIUFAAAIAACAAABgaAAAgAAAAAgAAIAAAGBoAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACQAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAABAYAACAAAAACAAAgAAAEBgAAIAAAAAIAACBEQAACAAgggIAAAgAAIERAAAIACCCAgAACAAAgQEAAAgAAIICAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAHeAAAAACAAAgDADAAgAd4AAAAAIAACAMAMACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAhgYAAAgAAIQEAAAIAACGZgAACABAhAQAAAgAAFKGZgAACABAhAQAAAgAAIAAAFBYAACAAAAACAAAgAAAUFgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAEBgAAIAAAAAIAACAAAAQGAAAgAAAAAgAAId3AAAIABCBAQAACAAAh3cAAAgAEIEBAAAIAACHBwAACAAAgQEAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAZoAAAAAIAACAIAIACABmgAAAAAgAAIAgAgAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACFBQAACAAAgwMAAAgAAIVVAAAIADCDAwAACAAAUoVVAAAIADCDAwAACAAAgAAAQEgAAIAAAAAIAACAAABASAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAOw=="><span id="globe-status-text">Loading globe…</span></div>
+<div id="country-map" aria-label="Selected country map"></div>
+<dialog class="site-list-dialog" id="country-search-dialog"><div class="site-list-header"><h2>Find a country</h2><form method="dialog"><button class="site-list-close" aria-label="Close search">×</button></form></div><div style="padding:16px"><input id="country-search-input" type="search" placeholder="Search countries…" aria-label="Country name"><ul id="country-results"></ul></div></dialog>
 <div id="tooltip" role="status"><button class="close" id="tipclose" aria-label="Close site details">×</button><div class="tag" id="tipstatus"></div><strong id="tipname"></strong><span id="tipdetail"></span><div class="more" id="tipmore"></div><div id="tipcarbon"></div><div class="tenants" id="tipresearch" hidden></div><div class="tenants"><b>Publicly confirmed tenants</b><div id="tiptenants"></div></div><a id="tipsource" target="_blank" rel="noopener noreferrer" hidden>View source</a></div>
 <footer>
 <div class="footnote">Data: <a href="https://github.com/kiankyars/datacenter-atlas" target="_blank" rel="noopener noreferrer">Data Center Atlas</a> · CC BY 4.0 <span id="location-legend"> · <span style="color:#171717">●</span> Data centres · size: reported MW (small if unknown) · Growth emphasizes upcoming sites</span><span id="energy-legend"> · <a href="./data/facility-energy.csv" download>Capacity research</a></span><span id="mix-legend"><br/>National electricity generation majority (≥50%): <span style="color:#74b98c">■</span> renewable · <span style="color:#79add7">■</span> fossil · <span style="color:#a9a0cf">■</span> nuclear · <span style="color:#d4d9d7">■</span> mixed · unshaded: unknown · <a href="https://ourworldindata.org/electricity-mix">OWID</a>. Not plant service territories.</span><span id="carbon-legend" hidden><br/>National electricity carbon intensity (not plant service areas): <span style="color:#c9e3f6">■</span> &lt;200 · <span style="color:#91c4e9">■</span> 200–399 · <span style="color:#559bd0">■</span> 400–599 · <span style="color:#2265a5">■</span> ≥600 gCO₂e/kWh · <a href="https://ourworldindata.org/grapher/electricity-mix?metric=carbon_intensity&amp;source=total">Ember / OWID</a> · <a href="https://github.com/datasets/geo-countries">Boundaries</a></span></div>
@@ -204,7 +214,7 @@ return countryContinents.get(String(country??'').trim().toLowerCase())||'';
 }
 function sitesInView(){
   return siteGroups.flatMap(group=>group.items)
-    .filter(site=>!activeContinent||site.continent===activeContinent);
+    .filter(site=>requestedCountry?countryMatches(site):!activeContinent||site.continent===activeContinent);
 }
 function updateCount(){
   const count=document.getElementById('count');
@@ -212,10 +222,10 @@ function updateCount(){
   const unit=document.querySelector('.unit');
   updateGlobeStatus();
   if(siteListDialog.open)renderSiteList();
-  total.hidden=siteTotal===null;
+  total.hidden=siteTotal===null||!!requestedCountry;
   count.textContent=siteTotal===null?'—':sitesInView().length.toLocaleString();
   if(siteTotal!==null)document.getElementById('totalCount').textContent=siteTotal.toLocaleString();
-  carbonSummary();unit.textContent=activeContinent?'mapped sites in '+activeContinent:'mapped sites';
+  carbonSummary();unit.textContent=requestedCountry?'mapped sites in '+requestedCountry:activeContinent?'mapped sites in '+activeContinent:'mapped sites';
 }
 let energyMode=true;let carbonMode=false, carbonLoading=false, carbonLoaded=false;
 const carbonData=new Map();
@@ -251,7 +261,37 @@ function updateSiteColors(){
  updateCarbonContext();
 }
 // National generation context is not a utility or power plant service territory.
+const requestedCountry=new URLSearchParams(location.search).get('name')||'';
+let selectedCountry=null;
 let countryShapes=null,countryLoading=false,contextTexture=null;
+const countryName=f=>f.properties?.name||f.properties?.ADMIN||f.properties?.NAME||'';
+const countryCode=f=>f.properties?.['ISO3166-1-Alpha-3']||f.properties?.ISO_A3||'';
+const countryDialog=document.getElementById('country-search-dialog'),countryInput=document.getElementById('country-search-input');
+function renderCountrySearch(){
+ const list=document.getElementById('country-results');list.replaceChildren();
+ const q=normCountry(countryInput.value);
+ const matches=(countryShapes||[]).filter(f=>countryName(f)&&normCountry(countryName(f)).includes(q)).sort((a,b)=>countryName(a).localeCompare(countryName(b)));
+ for(const f of matches){const li=document.createElement('li'),a=document.createElement('a');a.href='/country/?name='+encodeURIComponent(countryName(f));a.textContent=countryName(f);li.append(a);list.append(li);}
+ if(!matches.length)list.textContent=countryLoading?'Loading countries…':'No matching countries or boundaries unavailable.';
+}
+document.getElementById('country-search-trigger').onclick=()=>{countryDialog.showModal();countryInput.focus();renderCountrySearch();loadCountryShapes();};
+countryInput.addEventListener('input',renderCountrySearch);
+function countryMatches(site){if(!requestedCountry)return true;if(!selectedCountry)return false;const p=site.p,code=countryCode(selectedCountry);if(code&&code!=='-99'&&String(p.country_code||p.iso3||'').toUpperCase()===code)return true;return normCountry(p.country||p.country_name)===normCountry(countryName(selectedCountry))||countryPolys(selectedCountry).some(poly=>inPolygon(+site.c[0],+site.c[1],poly));}
+function countryPolys(f){return f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[];}
+function renderCountryMap(){
+ if(!requestedCountry)return;
+ const root=document.getElementById('country-map');root.replaceChildren();
+ if(!selectedCountry){root.textContent=countryLoading?'Loading country map…':'Country boundary unavailable';return;}
+ const polys=countryPolys(selectedCountry),pts=polys.flat(2);if(!pts.length)return;
+ const lons=pts.map(p=>p[0]),lats=pts.map(p=>p[1]);let minX=180,maxX=-180,minY=90,maxY=-90;for(const x of lons){minX=Math.min(minX,x);maxX=Math.max(maxX,x);}for(const y of lats){minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+ const cos=Math.max(.2,Math.cos((minY+maxY)/2*Math.PI/180)),w=Math.max(.01,(maxX-minX)*cos),h=Math.max(.01,maxY-minY),scale=700/Math.max(w,h),xy=(lon,lat)=>[(lon-minX)*cos*scale,(maxY-lat)*scale];
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',[-15,-15,w*scale+30,h*scale+30].join(' '));
+ const p={country:countryName(selectedCountry),country_code:countryCode(selectedCountry)},ci=carbonFor(p),mix=mixFor(p);
+ const path=document.createElementNS(ns,'path');path.setAttribute('d',polys.flatMap(poly=>poly.map(ring=>ring.map((p,i)=>(i?'L':'M')+xy(...p).join(',')).join(' ')+'Z')).join(' '));path.setAttribute('fill',carbonMode?(ci?'#'+carbonColor(ci.v).toString(16).padStart(6,'0'):'#eee'):(mixColor(mix)||'#eee'));path.setAttribute('fill-opacity','.55');path.setAttribute('fill-rule','evenodd');path.setAttribute('stroke','#aaa');path.setAttribute('stroke-width','1');svg.append(path);
+ for(let g=0;g<siteGroups.length;g++)for(let i=0;i<siteGroups[g].items.length;i++){const site=siteGroups[g].items[i];if(!countryMatches(site))continue;const [x,y]=xy(...site.c),dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r',capacityFor(site.p)?Math.min(7,Math.max(3,Math.sqrt(capacityFor(site.p)/100)*3)):3);dot.setAttribute('fill','#171717');dot.setAttribute('tabindex','0');dot.setAttribute('aria-label',label(site.p));dot.style.cursor='pointer';const hit={p:records[g][i],id:g+':'+i};dot.onclick=e=>showSite(hit,e,true);dot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const b=dot.getBoundingClientRect();showSite(hit,{clientX:b.x,clientY:b.y},true);}};svg.append(dot);}
+ root.append(svg);
+}
+
 const mixData=new Map();let mixLoading=false,mixLoaded=false;
 async function loadMix(){
  if(mixLoading||mixLoaded)return;mixLoading=true;
@@ -275,9 +315,11 @@ async function loadCountryShapes(){
   const response=await fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson');
   if(!response.ok)throw Error('Country boundaries unavailable');
   countryShapes=(await response.json()).features;
- }catch(e){console.warn(e);}finally{countryLoading=false;updateCarbonContext();}
+  if(requestedCountry)selectedCountry=countryShapes.find(f=>normCountry(countryName(f))===normCountry(requestedCountry));
+ }catch(e){console.warn(e);}finally{countryLoading=false;renderCountrySearch();updateCarbonContext();if(requestedCountry)updateCount();}
 }
 function updateCarbonContext(){
+ if(requestedCountry){renderCountryMap();return;}
  if(!countryShapes)return;
  const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024;
  const ctx=canvas.getContext('2d');
@@ -299,6 +341,7 @@ function updateCarbonContext(){
  }else{contextTexture.material.map.dispose();contextTexture.material.map=texture;contextTexture.material.opacity=carbonMode?.65:.55;contextTexture.material.needsUpdate=true;}
 }
 function updateFocus(){
+if(requestedCountry){updateCount();return;}
 if(!landPositions.length)return;
 const direction=camera.position.clone().normalize().applyQuaternion(globe.quaternion.clone().invert());
 let best=-1,continent='';
@@ -614,7 +657,7 @@ const siteListToggle=document.getElementById('site-list-toggle');
 function renderSiteList(){
   const sites=sitesInView();
   sites.sort((a,b)=>label(a.p).localeCompare(label(b.p)));
-  const scope='Current Atlas · '+(activeContinent||'Worldwide');
+  const scope='Current Atlas · '+(requestedCountry||activeContinent||'Worldwide');
   siteListSummary.textContent=scope+' · '+sites.length.toLocaleString()+' '+(sites.length===1?'site':'sites');
   siteListEmpty.hidden=sites.length>0;
   siteListEmpty.textContent=liveSiteStatus||'No sites in this view.';
@@ -662,6 +705,7 @@ addEventListener('resize',resize);resize();
 document.getElementById('locations-mode').addEventListener('click',()=>setCarbonMode(false));
 document.getElementById('carbon-mode').addEventListener('click',()=>setCarbonMode(true));
 document.getElementById('energy-mode').addEventListener('click',()=>setCarbonMode(false,true));
+if(requestedCountry){document.body.classList.add("country-view");document.querySelector("h1").textContent=requestedCountry;document.getElementById("world-back").hidden=false;document.title=requestedCountry+" | World Atlas";}
 setCarbonMode(false,true);
 loadCountryShapes();
 land();
@@ -672,7 +716,7 @@ let frame=0;
   requestAnimationFrame(animate);
   controls.update();
   globe.updateMatrixWorld();
-  if(landPositions.length&&frame++%18===0)updateFocus();
+  if(!requestedCountry&&landPositions.length&&frame++%18===0)updateFocus();
   if(sitePulse.visible){
     sitePulse.quaternion.copy(camera.quaternion);
     animatePulse(sitePulse,time-sitePulseStart,1050);
