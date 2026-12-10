@@ -34,3 +34,9 @@ Open `/country/?name=Ireland` and select **Explore grid adequacy**. The existing
 To add a country, add a record keyed by ISO-3 in `data/grid-adequacy.json`. Keep the study jurisdiction, source links, data freeze, forecast period, and assumption notes with the record. Each demand scenario maps supply case IDs to signed margins as a share of demand plus reserve. The reference demand case carries the corresponding published minimum MW margins and seasonal LOLE. Include a dependable-capacity estimate only when a source gives a paired peak-day MW margin and percentage for the same case. Keep annual energy (TWh), apparent power (MVA), real power (MW), and storage energy (MWh) in their own fields. Local connection notes require operator or regulator evidence. The map inventory is historical and does not feed the model.
 
 Run the data and calculation tests with `node --test tests/*.test.mjs`.
+
+## Measured campus outlines
+
+Select **Meta Clonee Data Centre** on the Ireland map to view the approximately 88-hectare developed campus. The two polygons in `data/site-land.geojson` are a manual trace from Esri World Imagery / Vantor imagery dated 2025-04-08. The preview requests the current imagery basemap and draws the dated outline above it. Its outline, area and source links remain available if the image fails to load.
+
+Additional measurements can use GeoJSON MultiPolygon features keyed by the Atlas site ID and stable site key. Keep imagery date, credit, source metadata and inclusions or exclusions with each trace. Display area is calculated from the WGS84 coordinates using a spherical approximation and rounded to whole hectares.
