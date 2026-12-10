@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "countries": {
+    "IRL": {
+      "jurisdiction": "Republic of Ireland",
+      "reviewedOn": "2026-12-10",
+      "sources": {
+        "winter": {
+          "label": "EirGrid Winter Outlook 2026/27, Figures 3–4 and Table 1",
+          "url": "https://www.eirgrid.ie/sites/default/files/publications/Winter-Outlook-2026-2027.pdf#page=8"
+        },
+        "renewables": {
+          "label": "Department of Climate, Energy and the Environment, Fifth Monitoring Report",
+          "url": "https://assets.gov.ie/static/documents/23debd4a/Implementation_Plan_for_Ireland_-_Fifth_Monitoring_Report.pdf#page=11"
+        },
+        "generation": {
+          "label": "CSO Electricity Supply by Source 2025",
+          "url": "https://www-cloud.cso.ie/en/releasesandpublications/ep/p-ess/electricitysupplybysource2025/keyfindings/"
+        },
+        "airaa": {
+          "label": "EirGrid and SONI AIRAA 2026–2035, Ireland, Tables 5.9–5.10",
+          "url": "https://www.eirgrid.ie/airaa"
+        },
+        "constraints": {
+          "label": "EirGrid May 2026 constrained area overview",
+          "url": "https://www.eirgrid.ie/sites/default/files/publications/Data-Centre-Constrained-Area-Overview-May-2026.pdf"
+        },
+        "policy": {
+          "label": "CRU data centre connection decision",
+          "url": "https://www.cru.ie/about-us/news/the-cru-publishes-its-decision-on-new-electricity-connection-policy-for-data-centres/"
+        }
+      },
+      "peak": {
+        "observed": {"date": "2026-01-05", "mw": 5916},
+        "forecastMw": 6101,
+        "period": "Winter 2026/27",
+        "dataFreeze": "2026-09-02",
+        "source": "winter",
+        "supplyCases": [
+          {"id": "with-measures", "label": "With emergency and retained generation", "minimumMarginMw": 1003, "winterLoleHours": 0.8},
+          {"id": "without-measures", "label": "Without emergency and retained generation", "minimumMarginMw": -178, "winterLoleHours": 40.6}
+        ],
+        "demandCases": [
+          {"label": "Low", "marginPctBySupplyCase": {"with-measures": 16.7, "without-measures": -1.7}},
+          {"label": "Median", "marginPctBySupplyCase": {"with-measures": 15.5, "without-measures": -2.8}},
+          {"label": "High", "marginPctBySupplyCase": {"with-measures": 14, "without-measures": -4}}
+        ],
+        "referenceDemandCase": "Median",
+        "dependableCapacity": {"supplyCase": "with-measures", "peakDayMarginMw": 1003, "precisionGw": 1, "basis": "The estimate includes contributions from emergency and retained generation, imports, storage and demand response."}
+      },
+      "loadProjection": {
+        "label": "Data centres and other new technology loads",
+        "unit": "MVA",
+        "basis": "Approximate chart readings for contracted projects. MVA measures apparent power and cannot be added directly to the MW peak.",
+        "source": "renewables",
+        "rows": [
+          {"year": 2026, "low": 1040, "median": 1200, "high": 1370},
+          {"year": 2030, "low": 1220, "median": 1570, "high": 1910},
+          {"year": 2035, "low": 1400, "median": 1870, "high": 2180}
+        ]
+      },
+      "renewables": {
+        "year": 2025,
+        "gridMixPct": 40.7,
+        "generation": {"windTwh": 11.782, "gridScaleSolarTwh": 1.101, "source": "generation"},
+        "source": "renewables"
+      },
+      "storage": {
+        "basis": "AIRAA planning assumptions for batteries and pumped hydro. Output depends on duration and state of charge.",
+        "source": "airaa",
+        "rows": [
+          {"year": 2026, "mw": 1140, "mwh": 2770},
+          {"year": 2030, "mw": 1800, "mwh": 4760}
+        ],
+        "winterAddition": {"mw": 63, "source": "winter"}
+      },
+      "network": [
+        {"title": "Greater Dublin", "detail": "EirGrid identifies constraints in the Greater Dublin area. Its May 2026 overview reports around 2 GW of contracted data centre demand nationally, mostly in Greater Dublin. Connection availability depends on the specific site, requested import capacity and operator assessment.", "source": "constraints"},
+        {"title": "Connection policy", "detail": "For new connections under the CRU decision, applicants must provide on-site or nearby generation and/or storage matching their requested maximum import capacity, and meet at least 80% of annual demand using additional renewable generation in Ireland, with a six-year ramp-up.", "source": "policy"}
+      ]
+    }
+  }
+}

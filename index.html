@@ -74,7 +74,24 @@ a:hover{color:#242524;border-color:#242524}
 #country-map svg{width:100%;height:100%;overflow:visible}
 body.country-view #globe{visibility:hidden}body.country-view #country-map{display:flex}
 #world-back{pointer-events:auto;display:inline-block;margin-bottom:12px;font-size:12px}#world-back[hidden]{display:none}
-#energy-profile{position:fixed;right:5.5vw;top:25vh;width:260px;max-height:60vh;overflow:auto;z-index:3;background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;font-size:12px;line-height:1.5}#energy-profile[hidden]{display:none}#energy-profile h2{font-size:16px;margin:0 0 8px}#energy-profile dl{margin:12px 0}#energy-profile dt{color:#666}#energy-profile dd{margin:0 0 10px;font-size:20px}body.country-view #country-map{padding-right: min(34vw,340px)}@media(max-width:760px){#energy-profile{top:auto;bottom:85px;right:16px;width:220px;max-height:28vh}body.country-view #country-map{padding-right:8vw;padding-bottom:35vh}}</style>
+#energy-profile{position:fixed;right:5.5vw;top:25vh;width:260px;max-height:60vh;overflow:auto;z-index:3;background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;font-size:12px;line-height:1.5}#energy-profile[hidden]{display:none}#energy-profile h2{font-size:16px;margin:0 0 8px}#energy-profile dl{margin:12px 0}#energy-profile dt{color:#666}#energy-profile dd{margin:0 0 10px;font-size:20px}body.country-view #country-map{padding-right: min(34vw,340px)}@media(max-width:760px){#energy-profile{top:auto;bottom:85px;right:16px;width:220px;max-height:28vh}body.country-view #country-map{padding-right:8vw;padding-bottom:35vh}}
+#grid-adequacy-trigger{margin-bottom:12px;padding:7px 10px;border:1px solid #a3b9cc;border-radius:5px;background:#eff6fc;color:#184a74;font:inherit;cursor:pointer}
+#grid-adequacy-dialog{width:min(650px,calc(100% - 32px));max-height:85dvh}
+#grid-adequacy-content{padding:0 18px 20px;font-size:13px;line-height:1.5}
+#grid-adequacy-content a{color:#245e8e}
+#grid-adequacy-content h3{font-size:16px;margin:22px 0 8px}
+#grid-adequacy-content h4{margin:12px 0 0}
+#grid-adequacy-content table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#grid-adequacy-content caption{text-align:left;margin-bottom:4px}
+#grid-adequacy-content td,#grid-adequacy-content th{padding:5px 4px;border-bottom:1px solid #dce4eb;text-align:right}
+#grid-adequacy-content th:first-child{text-align:left}
+#grid-adequacy-content select{font:inherit;padding:5px;margin-left:4px}
+.adequacy-scenario{margin-top:12px}
+.adequacy-scenario p{margin:2px 0 5px}
+.adequacy-track{position:relative;height:12px;background:#edf3f8;border-radius:3px}
+.adequacy-track::after{content:"";position:absolute;left:50%;height:100%;border-left:1px solid #242b31}
+.adequacy-track span{position:absolute;height:100%;background:#397eb5}
+</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -90,7 +107,17 @@ body.country-view #globe{visibility:hidden}body.country-view #country-map{displa
 <div class="unit">mapped sites</div>
 </div>
 <div id="status" role="status" aria-atomic="true"><img id="globe-loader" class="globe-loader" width="16" height="16" alt="" src="data:image/gif;base64,R0lGODlhGAAYAPIAAP///+ru7Nfe27rFwaCuqYSWj2l/eFNqZCH/C05FVFNDQVBFMi4wAwEAAAAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAHB4AACAAAAACAAAgAAAcHgAAIAAAAAIAACGZgAACAAQgQEAAAgAAIZmAAAIABCBAQAACAAAhgYAAAgAAIEBAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAFWAAAAACAAAgBABAAgAVYAAAAAIAACAEAEACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAhAQAAAgAAIICAAAIAACERAAACAAgggIAAAgAAFKERAAACAAgggIAAAgAAIAAADA4AACAAAAACAAAgAAAMDgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAYGgAAIAAAAAIAACAAABgaAAAgAAAAAgAAIVVAAAIAHCHBwAACAAAhVUAAAgAcIcHAAAIAACFBQAACAAAhwcAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgARIAAAAAIAACAEAEACABEgAAAAAgAAIAQAQAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACDAwAACAAAgQEAAAgAAIMzAAAIABCBAQAACAAAUoMzAAAIABCBAQAACAAAgAAAICgAAIAAAAAIAACAAAAgKAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAIfkECQkAAAAsAAAAABgAGAAAA/8IAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAABQWAAAgAAAAAgAAIAAAFBYAACAAAAACAAAhEQAAAgAYIYGAAAIAACERAAACABghgYAAAgAAIQEAAAIAACGBgAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAzgAAAAAgAAIBwBwAIADOAAAAACAAAgHAHAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIICAAAIAACBAQAACAAAgiIAAAgAEIEBAAAIAABSgiIAAAgAEIEBAAAIAACAAAAQGAAAgAAAAAgAAIAAABAYAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACQAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAEBIAACAAAAACAAAgAAAQEgAAIAAAAAIAACDMwAACABQhQUAAAgAAIMzAAAIAFCFBQAACAAAgwMAAAgAAIUFAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIACKAAAAACAAAgGAGAAgAIoAAAAAIAACAYAYACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgQEAAAgAAIcHAAAIAACBEQAACABwhwcAAAgAAFKBEQAACABwhwcAAAgAAIAAABAYAACAAAAACAAAgAAAEBgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAMDgAAIAAAAAIAACAAAAwOAAAgAAAAAgAAIIiAAAIAECEBAAACAAAgiIAAAgAQIQEAAAIAACCAgAACAAAhAQAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAEYAAAAAIAACAUAUACAARgAAAAAgAAIBQBQAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACBAQAACAAAhgYAAAgAAIERAAAIAGCGBgAACAAAUoERAAAIAGCGBgAACAAAgAAAcHgAAIAAAAAIAACAAABweAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAIfkECQkAAAAsAAAAABgAGAAAA/8IAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAgKAAAgAAAAAgAAIAAACAoAACAAAAACAAAgREAAAgAMIMDAAAIAACBEQAACAAwgwMAAAgAAIEBAAAIAACDAwAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAARgAAAAAgAAIBABAAIABGAAAAACAAAgEAEAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIcHAAAIAACFBQAACAAAh3cAAAgAUIUFAAAIAABSh3cAAAgAUIUFAAAIAACAAABgaAAAgAAAAAgAAIAAAGBoAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACQAh+QQJCQAAACwAAAAAGAAYAAAD/wgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAABAYAACAAAAACAAAgAAAEBgAAIAAAAAIAACBEQAACAAgggIAAAgAAIERAAAIACCCAgAACAAAgQEAAAgAAIICAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAHeAAAAACAAAgDADAAgAd4AAAAAIAACAMAMACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAhgYAAAgAAIQEAAAIAACGZgAACABAhAQAAAgAAFKGZgAACABAhAQAAAgAAIAAAFBYAACAAAAACAAAgAAAUFgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAJACH5BAkJAAAALAAAAAAYABgAAAP/CAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAEBgAAIAAAAAIAACAAAAQGAAAgAAAAAgAAId3AAAIABCBAQAACAAAh3cAAAgAEIEBAAAIAACHBwAACAAAgQEAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAZoAAAAAIAACAIAIACABmgAAAAAgAAIAgAgAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACFBQAACAAAgwMAAAgAAIVVAAAIADCDAwAACAAAUoVVAAAIADCDAwAACAAAgAAAQEgAAIAAAAAIAACAAABASAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAgAAIAAAAAIAACAAAAACAAAgAAAAAkAOw=="><span id="globe-status-text">Loading globe…</span></div>
-<aside id="energy-profile" hidden aria-live="polite"></aside><div id="country-map" aria-label="Selected country map"></div>
+<aside id="energy-profile" hidden>
+  <button type="button" id="grid-adequacy-trigger" aria-haspopup="dialog" aria-controls="grid-adequacy-dialog" hidden>Explore grid adequacy</button>
+  <div id="energy-profile-content" aria-live="polite"></div>
+</aside>
+<dialog class="site-list-dialog" id="grid-adequacy-dialog" aria-labelledby="grid-adequacy-title">
+  <div class="site-list-header">
+    <h2 id="grid-adequacy-title">Grid adequacy</h2>
+    <form method="dialog"><button class="site-list-close" aria-label="Close grid adequacy" autofocus>×</button></form>
+  </div>
+  <div id="grid-adequacy-content"></div>
+</dialog><div id="country-map" aria-label="Selected country map"></div>
 <dialog class="site-list-dialog" id="country-search-dialog"><div class="site-list-header"><h2>Find a country</h2><form method="dialog"><button class="site-list-close" aria-label="Close search">×</button></form></div><div style="padding:16px"><input id="country-search-input" type="search" placeholder="Search countries…" aria-label="Country name"><ul id="country-results"></ul></div></dialog>
 <div id="tooltip" role="status"><button class="close" id="tipclose" aria-label="Close site details">×</button><div class="tag" id="tipstatus"></div><strong id="tipname"></strong><span id="tipdetail"></span><div class="more" id="tipmore"></div><div id="tipcarbon"></div><div class="tenants" id="tipresearch" hidden></div><div class="tenants"><b>Publicly confirmed tenants</b><div id="tiptenants"></div></div><a id="tipsource" target="_blank" rel="noopener noreferrer" hidden>View source</a></div>
 <footer>
@@ -300,7 +327,7 @@ async function loadDCProfile(){
  try{const res=await fetch('/data/datacenter-consumption.json');if(!res.ok)throw Error('Unavailable');const data=await res.json();dcProfile=data.records.find(x=>normCountry(x.country)===normCountry(requestedCountry))||null;dcState='No sourced consumption record';}catch(e){dcState='Consumption dataset unavailable';}renderAnnualProfile();
 }
 function renderAnnualProfile(){
- const panel=document.getElementById('energy-profile');panel.replaceChildren();
+ const panel=document.getElementById('energy-profile-content');panel.replaceChildren();
  const h=document.createElement('h2');h.textContent='Electricity balance';panel.append(h);
  const note=document.createElement('p');note.textContent=annualProfile?'Annual national figures · '+annualProfile.year:annualState;panel.append(note);
  if(annualProfile){
@@ -310,7 +337,7 @@ function renderAnnualProfile(){
  const dc=document.createElement('h2');dc.textContent='Data centre electricity';panel.append(dc);
  if(dcProfile){
  const d=dcProfile,share=Number.isFinite(d.total_twh)&&d.total_twh>0?100*d.twh/d.total_twh:d.share_pct;
- const amount=document.createElement('p');amount.textContent=d.twh.toLocaleString(undefined,{maximumFractionDigits:3})+' TWh · '+d.year+' · '+d.kind;panel.append(amount);
+ const amount=document.createElement('p');amount.textContent=d.twh.toLocaleString(undefined,{maximumFractionDigits:3})+' TWh'+(Number.isFinite(d.total_twh)?' of '+d.total_twh.toLocaleString(undefined,{maximumFractionDigits:3})+' TWh':'')+' · '+d.year+' · '+d.kind;panel.append(amount);
  if(Number.isFinite(share)&&share>=0&&share<=100){const bar=document.createElement('div');bar.style.cssText='height:12px;background:#ddd;border-radius:4px;overflow:hidden';const fill=document.createElement('div');fill.style.cssText='height:100%;background:#171717;width:'+share+'%';bar.append(fill);panel.append(bar);const caption=document.createElement('p');caption.textContent=share.toFixed(1)+'% · '+d.basis;panel.append(caption);}
  const source=document.createElement('a');source.href=d.source;source.textContent='Consumption source';source.target='_blank';source.rel='noopener noreferrer';panel.append(source);
  }else{const unknown=document.createElement('p');unknown.textContent=dcState+'. Reported MW is not annual consumption.';panel.append(unknown);}
@@ -360,6 +387,21 @@ async function loadMix(){
 function mixFor(p){return mixData.get(normCountry(p.country||p.country_name))||mixData.get(String(p.country_code||p.iso3||'').toUpperCase());}
 function mixColor(m){if(!m)return null;const values=[m.renewable,m.fossil,m.nuclear],max=Math.max(...values);if(max<50)return '#d4d9d7';return ['#74b98c','#79add7','#a9a0cf'][values.indexOf(max)];}
 
+async function loadCountryAdequacy(){
+ if(!selectedCountry)return;
+ try{
+  const {loadGridAdequacy,renderGridAdequacy}=await import('/country/grid-adequacy.mjs');
+  const profile=await loadGridAdequacy(countryCode(selectedCountry));
+  if(!profile)return;
+  const trigger=document.getElementById('grid-adequacy-trigger');
+  const dialog=document.getElementById('grid-adequacy-dialog');
+  renderGridAdequacy(document.getElementById('grid-adequacy-content'),profile);
+  trigger.addEventListener('click',()=>dialog.showModal());
+  dialog.addEventListener('close',()=>trigger.focus());
+  trigger.hidden=false;
+ }catch(error){console.warn('Country grid adequacy unavailable',error);}
+}
+
 async function loadCountryShapes(){
  if(countryLoading||countryShapes)return;
  countryLoading=true;
@@ -368,7 +410,7 @@ async function loadCountryShapes(){
   if(!response.ok)throw Error('Country boundaries unavailable');
   countryShapes=(await response.json()).features;
   if(requestedCountry)selectedCountry=countryShapes.find(f=>normCountry(countryName(f))===normCountry(requestedCountry));
- }catch(e){console.warn(e);}finally{countryLoading=false;renderCountrySearch();updateCarbonContext();if(requestedCountry){updateCount();loadPlants();}}
+ }catch(e){console.warn(e);}finally{countryLoading=false;renderCountrySearch();updateCarbonContext();if(requestedCountry){updateCount();loadPlants();loadCountryAdequacy();}}
 }
 let lastContextKey="";
 function updateCarbonContext(){
